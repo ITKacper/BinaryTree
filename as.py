@@ -1,11 +1,3 @@
-import math
-from cmath import sqrt
-from fileinput import filename
-from math import floor
-from operator import contains
-from os import read
-
-
 class Node:
     def __init__(self, value):
         self.value = value
@@ -85,10 +77,10 @@ class LinkedList:
         current = self.head
         if current is None:
             print("Empty List")
-            return
+            return None
         elif index < 0:
             print("Index out of range")
-            return
+            return None
         elif index == 0:
             old = self.head
             self.head = current.next
