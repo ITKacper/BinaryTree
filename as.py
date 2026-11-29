@@ -1,148 +1,160 @@
-class Node:
-    def __init__(self, value):
+from cmath import inf
+
+
+class BinaryTree:
+
+    def __init__(self,value):
         self.value = value
-        self.next = None
+        self.left = None
+        self.right = None
+        self.i = 0
 
-class LinkedList:
-    def __init__(self):
-        self.head = None
-        self.size = 0
 
-    def __repr__(self):
-        i = 0
-        current = self.head
-        string = ""
-        while current is not None:
-            string = string + "Index of: " + str(i) + " value: " + str(current.value) + " \n"
-            current = current.next
-            i += 1
-        return string
-
-    def __contains__(self, value):
-        current = self.head
-        for i in range(len(lista)):
-            if current.value == value:
-                return True
-            else:
-                current = current.next
-        return False
-
-    def __len__(self):
-        return self.size
-
-    def append(self, value):
-        current = self.head
-        while current.next is not None:
-            current = current.next
-        current.next = Node(value)
-        self.size += 1
-
-    def prepend(self, value):
-        new_node = Node(value)
-        new_node.next = self.head
-        self.head = new_node
-        self.size += 1
-
-    def insert(self, value, index):
-        if index == 0:
-            self.prepend(value)
+    def __insertleft(self,value):
+        if self.left is None:
+            self.left = BinaryTree(value)
         else:
-            current = self.head
-            while current.next is not None:
-                for i in range(index-1):
-                    current = current.next
-            new_node = Node(value)
-            new_node.next = current.next
-            current.next = new_node
+            self.left.insert(value)
 
-    def delete(self, value):
-        current = self.head
-        if current is None:
-            return "Empty List"
-        while current.next is not None and current.value == value:
-            self.head = current.next
-            current = self.head
-            self.size -= 1
-
-        while current is not None and current.next is not None:
-            if current.next.value == value:
-                current.next = current.next.next
-                self.size -= 1
-
-            else:
-                current = current.next
-        return None
-
-    def pop(self, index):
-        current = self.head
-        if current is None:
-            print("Empty List")
-            return None
-        elif index < 0:
-            print("Index out of range")
-            return None
-        elif index == 0:
-            old = self.head
-            self.head = current.next
-            self.size -= 1
-            return old.value
+    def __insertright(self,value):
+        if self.right is None:
+            self.right = BinaryTree(value)
         else:
-            for i in range(index-1):
-                if current.next.next is not None:
-                    current = current.next
-                else:
-                    poped = current.next
-                    current.next = None
-                    self.size -= 1
-                    return poped.value
-            poped = current.next
-            current.next = current.next.next
-            self.size -= 1
-            return poped.value
+            self.right.insert(value)
 
-    def get(self, index):
-        current = self.head
-
-        if index < 0:
-            print("Index out of range")
-            return None
-        elif self.head is None:
-            print("Empty List")
+    def insert(self,value):
+        if self.value > value:
+            self.__insertleft(value)
+        elif self.value < value:
+            self.__insertright(value)
+        else:
             return None
 
-        for i in range(index):
-            if current.next is not None:
-                current = current.next
+    def show(self):
+        if self.left is not None:
+            print(self.left.value)
+            self.left.show()
+        if self.right is not None:
+            print(self.right.value)
+            self.right.show()
+
+    def __lookleft(self,value):
+        if self.left is None:
+            return False
+        elif self.left.value == value:
+            return True
+        else:
+            return self.left.find(value)
+
+    def __lookright(self,value):
+        if self.right is None:
+            return False
+        elif self.right.value == value:
+            return True
+        else:
+            return self.right.find(value)
+
+    def find(self,value):
+        if self.value > value:
+            return self.__lookleft(value)
+        else:
+            return self.__lookright(value)
+
+    def height(self, i = 0):
+        le = i
+        ri = i
+        if self.left is not None:
+            le = self.left.height(i+1)
+        if self.right is not None:
+            ri = self.right.height(i+1)
+        if le > ri:
+            return le
+        else:
+            return ri
+
+    def preorder(self):
+        if self.value is not None:
+            print(self.value)
+        if self.left is not None:
+            self.left.preorder()
+        if self.right is not None:
+            self.right.preorder()
+
+    def inorder(self):
+        if self.left is not None:
+            self.left.inorder()
+        if self.value is not None:
+            print(self.value)
+        if self.right is not None:
+            self.right.inorder()
+
+    def postorder(self):
+        if self.left is not None:
+            self.left.postorder()
+        if self.right is not None:
+            self.right.postorder()
+        if self.value is not None:
+            print(self.value)
+
+    def mina(self,mins = 0):
+        if self.left is not None:
+            mins = self.left.value
+            return self.left.mina(mins)
+        else:
+            return mins
+
+    def maxi(self,mins = 0):
+        if self.right is not None:
+            mins = self.right.value
+            return self.right.maxi(mins)
+        else:
+            return mins
+
+    def bfs(self, tab= []):
+
+        if self.value is not None:
+            tab.append(self)
+        while tab:
+            if tab[0].left is not None:
+                tab.append(tab[0].left)
+            if tab[0].right is not None:
+                tab.append(tab[0].right)
+            print(tab[0].value)
+            tab.pop(0)
+
+    def is_bst(self,mini=float('-inf'),maxa=float('inf')):
+        le = 0
+        ri = 0
+        if self is not None:
+            if mini < self.value < maxa:
+                if self.left is not None and self.value < maxa:
+                    le = self.left.is_bst(mini,self.value)
+                if self.right is not None and self.value > mini:
+                    ri =  self.right.is_bst(self.value, maxa)
+                if maxa > le > mini:
+                    return True
+                elif maxa > ri > mini:
+                    return True
+
+
             else:
-                print(f"Last Node is {current.value}")
-                return None
-        return current.value
-
-    def print(self):
-        current = self.head
-        while current:
-            print(current.value)
-            current = current.next
+                return False
+            return True
 
 
-
-if __name__ == "__main__":
-    lista = LinkedList()
-
-    lista.prepend(2)
-    lista.prepend(2)
-    lista.prepend(3)
-    lista.prepend(4)
+root = BinaryTree(10)
 
 
+root.insert(8)
+root.insert(12)
+root.insert(6)
+root.insert(15)
+root.insert(6)
+root.insert(7)
+root.insert(5)
+root.insert(4)
 
-    lista.append(5)
-    lista.prepend(6)
-
-    print(lista)
-
-
-
+print(root.is_bst())
 
 
 
